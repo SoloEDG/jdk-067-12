@@ -8,7 +8,7 @@ import { Controls } from './Controls';
 import { useRelay } from './useRelay';
 
 export function Workspace() {
-  const { session, dispatch, turn, divergences, active, running, route } = useRelay();
+  const { session, dispatch, turn, divergences, active, running, route, waypoints, gestureChoice } = useRelay();
   const { review, recording, tapes } = session;
   const { world } = turn;
 
@@ -25,19 +25,25 @@ export function Workspace() {
     <div className="game-layout">
       <section className="game-stage" aria-labelledby="stage-title">
         <header className="stage-head">
-          <div><h2 id="stage-title">{station.name}</h2><p>点选地板或用方向键移动 · 在信标旁按 E 互动</p></div>
+          <div><h2 id="stage-title">{station.name}</h2>
+            <p>点选地板自动寻路，或按住拖笔画出精确路线（可绕机关后回到同一格）· 信标旁按 E 互动</p></div>
           {recording && <span className={'recording-indicator ' + (running ? 'running' : '')}>
             {recording.paused ? '已暂停' : recording.edit ? '正在重录' : '正在录制'}
           </span>}
           {review && !recording && <span className="recording-indicator review">回放</span>}
         </header>
-        <Board level={station} world={world} active={active} route={route} interactive={running}
-          onTile={point => dispatch({ type: 'route', point })} />
+        <Board level={station} world={world} active={active} route={route} waypoints={waypoints}
+          gestureChoice={gestureChoice} interactive={running}
+          onTile={point => dispatch({ type: 'route', point })}
+          onStroke={(origin, release, samples) => dispatch({ type: 'gesture', origin, release, samples })}
+          onChoose={candidate => dispatch({ type: 'choose-gesture', candidate })}
+          onDismissGesture={() => dispatch({ type: 'dismiss-gesture' })} />
         <div className="map-legend">
           <span><i className="legend-player" />当前角色</span>
           <span><i className="legend-ghost" />过去分身</span>
           <span><i className="legend-beacon" />信标</span>
           <span><i className="legend-exit">↗</i>出口</span>
+          <span><i className="legend-route" />拖笔/预览路线（数字为步数）</span>
         </div>
         <Controls active={active} world={world} total={tapes.length} recording={recording !== null}
           paused={recording?.paused ?? false} interval={recording?.edit?.interval}

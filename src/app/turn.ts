@@ -1,9 +1,12 @@
 import type { Action, Actor, Frame, Tape, World } from '../shared/document';
 import { addDirection } from '../shared/grid';
-import { recordedAction, firstDivergence, type Divergence } from '../features/echoes';
-import { reachedExit } from '../features/goals';
-import { gatePower, interactWithBeacon } from '../features/mechanisms';
-import { obstruction, station } from '../features/scene';
+import { recordedAction } from '../features/echoes/model/playback';
+import { firstDivergence, type Divergence } from '../features/echoes/lib/divergence';
+import { reachedExit } from '../features/goals/lib/judge';
+import { gatePower } from '../features/mechanisms/lib/plates';
+import { interactWithBeacon } from '../features/mechanisms/lib/beacon';
+import { obstruction } from '../features/scene/lib/movement';
+import { station } from '../features/scene/model/level';
 
 export type Turn = Readonly<{
   world: World;

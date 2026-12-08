@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "vite build"
+    "build": "vite build",
+    "check:gesture": "node --experimental-strip-types --loader ./scripts/ts-loader.mjs scripts/check-gesture.ts",
+    "check:session": "node --experimental-strip-types --loader ./scripts/ts-loader.mjs scripts/check-session.ts"
   },
   "dependencies": {
     "react": "^19.2.0",

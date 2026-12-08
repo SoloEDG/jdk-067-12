@@ -44,10 +44,14 @@ export function useRelay() {
   const turn = recording?.turn ?? (review && turns?.[review.tick]) ?? initialTurn(active);
   const divergences = recording ? turn.divergences : (turns?.at(-1)?.divergences ?? []);
   let current = turn.world.actors[active - 1].position;
-  const route = (recording?.queue ?? []).flatMap(action => {
+  const queuedRoute = (recording?.queue ?? []).flatMap(action => {
     if (action === 'wait' || action === 'interact') return [];
     current = addDirection(current, action as Direction);
     return [current];
   });
-  return { session, dispatch, turn, divergences, active, running, route };
+  // 待选歧义路线时，棋盘先预览第一条候选；弹窗内可逐条查看拟执行的每一步。
+  const choice = session.gestureChoice;
+  const route = choice ? choice.candidates[0]?.cells.slice(1) ?? [] : queuedRoute;
+  const waypoints = choice ? choice.waypoints.map(visit => visit.point) : [];
+  return { session, dispatch, turn, divergences, active, running, route, waypoints, gestureChoice: choice };
 }
